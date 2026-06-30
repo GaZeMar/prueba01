@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Interactivo de Tamizaje Psicopedagogico</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --ink: #102033;
+      --muted: #526173;
+      --line: #d9e2ec;
+      --brand: #125f8c;
+      --brand-2: #0b7a75;
+      --warn: #b7791f;
+      --danger: #b83232;
+      --ok: #237a4b;
+      --soft-blue: #e8f3fb;
+      --soft-green: #e7f5ef;
+      --soft-yellow: #fff4d6;
+      --soft-red: #fde8e8;
+      --shadow: 0 18px 40px rgba(16, 32, 51, 0.1);
+      --radius: 8px;
+      font-size: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(18, 95, 140, 0.06) 0 1px, transparent 1px 80px),
+        linear-gradient(0deg, rgba(18, 95, 140, 0.05) 0 1px, transparent 1px 80px),
+        var(--bg);
+      letter-spacing: 0;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 292px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 22px 18px;
+      background: #0f2438;
+      color: #f8fbff;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: grid;
+      gap: 8px;
+      padding: 6px 4px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .brand-mark {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #21a0a0, #2d6cdf);
+      color: white;
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      margin: 0;
+      color: #b9c7d5;
+      font-size: 0.9rem;
+      line-height: 1.35;
+    }
+
+    .nav-title {
+      color: #a9bacb;
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      margin: 4px 8px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav button {
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      color: #eef6ff;
+      background: transparent;
+      padding: 13px 12px;
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      text-align: left;
+      min-height: 58px;
+    }
+
+    .nav button:hover,
+    .nav button.active {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .nav .nav-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.12);
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .nav small {
+      color: #a9bacb;
+      display: block;
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      color: #dbeafe;
+      background: rgba(255, 255, 255, 0.12);
+      white-space: nowrap;
+    }
+
+    .side-footer {
+      margin-top: auto;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      padding-top: 16px;
+      display: grid;
+      gap: 10px;
+      color: #c7d5e3;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+
+    .content {
+      min-width: 0;
+      padding: 26px;
+      display: grid;
+      gap: 20px;
+      align-content: start;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: clamp(1.65rem, 2.4vw, 2.55rem);
+      line-height: 1.1;
+    }
+
+    .topbar p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      max-width: 980px;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--ink);
+      padding: 10px 14px;
+      font-weight: 750;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn.primary {
+      border-color: var(--brand);
+      background: var(--brand);
+      color: white;
+    }
+
+    .btn.danger {
+      border-color: #f3b4b4;
+      background: #fff5f5;
+      color: var(--danger);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .kpis {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-pad {
+      padding: 18px;
+    }
+
+    .kpi {
+      min-height: 140px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .kpi .label {
+      color: var(--muted);
+      font-weight: 750;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+    }
+
+    .kpi .value {
+      font-size: 2.25rem;
+      line-height: 1;
+      font-weight: 850;
+    }
+
+    .kpi .note {
+      color: var(--muted);
+      line-height: 1.35;
+      font-size: 0.92rem;
+    }
+
+    .two-col {
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .section-title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .test-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .test-card {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .test-card h4 {
+      margin: 0;
+      font-size: 1.13rem;
+    }
+
+    .test-card p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+
+    .meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .tag {
+      border-radius: 999px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      font-weight: 750;
+      color: #294156;
+      background: #eef3f7;
+      white-space: nowrap;
+    }
+
+    .chart-wrap {
+      display: grid;
+      gap: 14px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 130px minmax(0, 1fr) 86px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .bar-name {
+      font-weight: 750;
+      color: #2f4153;
+    }
+
+    .bar-track {
+      height: 22px;
+      border-radius: 999px;
+      background: #e6edf4;
+      overflow: hidden;
+      border: 1px solid #d5e0ea;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--brand-2), var(--brand));
+      transition: width 0.28s ease;
+    }
+
+    .bar-score {
+      font-weight: 850;
+      text-align: right;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: grid;
+      gap: 18px;
+    }
+
+    .intro {
+      display: grid;
+      gap: 14px;
+    }
+
+    .intro h3 {
+      margin: 0;
+      font-size: 1.65rem;
+    }
+
+    .intro p,
+    .intro li {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .intro ul {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    .notice {
+      border-left: 6px solid var(--brand);
+      background: var(--soft-blue);
+      padding: 14px 16px;
+      border-radius: 8px;
+      line-height: 1.45;
+      color: #224154;
+    }
+
+    .notice.warning {
+      border-color: var(--warn);
+      background: var(--soft-yellow);
+      color: #5b3d0b;
+    }
+
+    .notice.danger {
+      border-color: var(--danger);
+      background: var(--soft-red);
+      color: #671d1d;
+    }
+
+    .progress-area {
+      display: grid;
+      gap: 8px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-weight: 750;
+      font-size: 0.9rem;
+    }
+
+    .progress {
+      height: 16px;
+      background: #e7edf4;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #d5e0ea;
+    }
+
+    .progress span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #2d6cdf, #22a06b);
+      transition: width 0.2s ease;
+    }
+
+    .question-box {
+      display: grid;
+      gap: 16px;
+    }
+
+    .question {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      display: grid;
+      gap: 14px;
+    }
+
+    .question h4 {
+      margin: 0;
+      font-size: 1.12rem;
+      line-height: 1.35;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      position: relative;
+    }
+
+    .option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .option span {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 2px solid #d8e2eb;
+      background: #f9fbfd;
+      color: #24394b;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .option span::before {
+      content: "";
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #9db0c2;
+      flex: 0 0 auto;
+      background: white;
+    }
+
+    .option input:checked + span {
+      border-color: var(--brand);
+      background: #e9f4fb;
+      color: #0f3d5d;
+    }
+
+    .option input:checked + span::before {
+      border-color: var(--brand);
+      background: radial-gradient(circle at center, var(--brand) 0 45%, white 47%);
+    }
+
+    .sticky-actions {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      padding: 14px;
+      margin: 0 -18px -18px;
+      background: rgba(255, 255, 255, 0.92);
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      backdrop-filter: blur(10px);
+    }
+
+    .result-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .result-card {
+      display: grid;
+      gap: 8px;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .result-card strong {
+      font-size: 1.55rem;
+    }
+
+    .level {
+      width: fit-content;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-weight: 850;
+      font-size: 0.85rem;
+    }
+
+    .level.bajo { background: var(--soft-green); color: var(--ok); }
+    .level.moderado { background: var(--soft-yellow); color: #6f4b00; }
+    .level.alto { background: var(--soft-red); color: var(--danger); }
+    .level.neutral { background: var(--soft-blue); color: var(--brand); }
+
+    .ollama-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      font-weight: 800;
+      color: #31485d;
+      font-size: 0.88rem;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .ai-box {
+      min-height: 190px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      background: #fbfdff;
+      border-radius: 8px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .sources {
+      display: grid;
+      gap: 10px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .sources a {
+      color: var(--brand);
+      font-weight: 750;
+    }
+
+    .mobile-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #0f2438;
+      color: white;
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .menu-toggle {
+      width: 48px;
+      height: 44px;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.08);
+      color: white;
+      font-weight: 900;
+    }
+
+    @media (max-width: 1120px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-header {
+        display: flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(320px, 88vw);
+        z-index: 30;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+      }
+
+      body.menu-open .sidebar {
+        transform: translateX(0);
+      }
+
+      .content {
+        padding: 18px;
+      }
+
+      .topbar,
+      .two-col,
+      .ollama-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 820px) {
+      :root {
+        font-size: 17px;
+      }
+
+      .kpis,
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .test-card {
+        grid-template-columns: 1fr;
+      }
+
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+
+      .bar-score {
+        text-align: left;
+      }
+
+      .sticky-actions,
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+
+    @media print {
+      .sidebar,
+      .mobile-header,
+      .actions,
+      .sticky-actions {
+        display: none !important;
+      }
+
+      .app {
+        display: block;
+      }
+
+      .content {
+        padding: 0;
+      }
+
+      .panel {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-header">
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">☰</button>
+    <strong>Panel de Tamizaje</strong>
+    <button class="menu-toggle" id="quickResults" aria-label="Ver resultados">R</button>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar" aria-label="Menu lateral">
+      <div class="brand">
+        <div class="brand-mark">PS</div>
+        <h1>Panel Psicopedagogico</h1>
+        <p>Tamizajes interactivos para orientar decisiones educativas, familiares y clinicas.</p>
+      </div>
+
+      <div class="nav-title">Vistas</div>
+      <nav class="nav" id="mainNav"></nav>
+
+      <div class="side-footer">
+        <strong>Uso responsable</strong>
+        <span>Estas pruebas no sustituyen una valoracion profesional. Sirven para organizar observaciones y decidir si conviene buscar evaluacion especializada.</span>
+        <span>Privacidad: las respuestas se guardan en este navegador. Solo se envian a Ollama local cuando usas la interpretacion con Ministral-3.</span>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="topbar">
+        <div>
+          <h2 id="pageTitle">Panel general</h2>
+          <p id="pageSubtitle">Selecciona solo las pruebas que necesites. Cada instrumento es independiente y puede generar una interpretacion integrada con Ollama.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="exportBtn">Exportar JSON</button>
+          <button class="btn" id="printBtn">Imprimir reporte</button>
+          <button class="btn danger" id="resetBtn">Reiniciar</button>
+        </div>
+      </section>
+
+      <section class="view active" id="view-dashboard">
+        <div class="grid kpis">
+          <article class="panel panel-pad kpi">
+            <span class="label">Pruebas respondidas</span>
+            <span class="value" id="kpiDone">0/6</span>
+            <span class="note">No es obligatorio responderlas todas; usa solo las pertinentes.</span>
+          </article>
+          <article class="panel panel-pad kpi">
+            <span class="label">Area mas elevada</span>
+            <span class="value" id="kpiTop">--</span>
+            <span class="note" id="kpiTopNote">Aparecera cuando completes una prueba.</span>
+          </article>
+          <article class="panel panel-pad kpi">
+            <span class="label">Alertas</span>
+            <span class="value" id="kpiAlerts">0</span>
+            <span class="note">Senales que sugieren seguimiento prioritario.</span>
+          </article>
+          <article class="panel panel-pad kpi">
+            <span class="label">Ollama</span>
+            <span class="value" id="kpiOllama">Local</span>
+            <span class="note">Ministral-3 puede generar una sintesis cuando Ollama este activo.</span>
+          </article>
+        </div>
+
+        <div class="grid two-col">
+          <article class="panel panel-pad">
+            <div class="section-title">
+              <div>
+                <h3>Instrumentos</h3>
+              <p>Cada prueba es opcional. Responde una, varias o todas, segun el motivo de consulta.</p>
+              </div>
+            </div>
+            <div class="test-list" id="testList"></div>
+          </article>
+
+          <article class="panel panel-pad">
+            <div class="section-title">
+              <div>
+                <h3>Mapa de resultados</h3>
+                <p>Los valores se normalizan a porcentaje para comparar areas, no para diagnosticar.</p>
+              </div>
+            </div>
+            <div class="chart-wrap" id="scoreBars"></div>
+          </article>
+        </div>
+
+        <article class="panel panel-pad">
+          <div class="section-title">
+            <div>
+              <h3>Interpretacion integrada</h3>
+              <p>Combina las pruebas respondidas y genera una lectura amplia. Al calcular una prueba, la app intenta consultar Ollama local automaticamente.</p>
+            </div>
+          </div>
+          <div class="notice">Los datos permanecen en este equipo. Al usar Ollama, el resumen se envia a la API local configurada; no se usa ningun servicio en la nube desde esta app.</div>
+          <div class="ollama-grid">
+            <div class="field">
+              <label for="ollamaUrl">URL de Ollama</label>
+              <input id="ollamaUrl" value="http://127.0.0.1:11434/api/generate">
+            </div>
+            <div class="field">
+              <label for="ollamaModel">Modelo</label>
+              <input id="ollamaModel" value="ministral-3:latest">
+            </div>
+            <div class="field">
+              <label for="profileAge">Edad o etapa</label>
+              <input id="profileAge" placeholder="Ej. 10 anos, adulto, adolescente">
+            </div>
+          </div>
+          <div class="field">
+            <label for="profileContext">Contexto relevante opcional</label>
+            <textarea id="profileContext" placeholder="Ej. motivo de consulta, escuela, trabajo, duracion de sintomas, apoyos actuales."></textarea>
+          </div>
+          <div class="actions" style="justify-content:flex-start">
+            <button class="btn primary" id="localInterpretBtn">Interpretacion local</button>
+            <button class="btn" id="ollamaBtn">Interpretacion amplia con Ollama Ministral-3</button>
+            <button class="btn" id="testOllamaBtn">Probar conexion Ollama</button>
+          </div>
+          <div class="ai-box ai-output">Responde cualquier prueba para generar una interpretacion.</div>
+        </article>
+
+        <article class="panel panel-pad">
+          <div class="section-title">
+            <div>
+              <h3>Referencias y limites</h3>
+              <p>Se incluyen escalas breves de tamizaje y cuestionarios educativos. La precision depende de edad, idioma, contexto y entrevista clinica.</p>
+            </div>
+          </div>
+          <div class="sources">
+            <span>PHQ-9: escala de sintomas depresivos de 0 a 27, con rangos usuales 0-4, 5-9, 10-14, 15-19 y 20-27.</span>
+            <span>GAD-7: ansiedad de 0 a 21, con puntos de corte 5, 10 y 15 para leve, moderada y severa.</span>
+            <span>ASRS-6: cribado de TDAH adulto; cuatro o mas respuestas en zona positiva sugieren ampliar evaluacion.</span>
+            <span>AQ-10: cribado breve de rasgos TEA en adultos; seis o mas puntos sugieren considerar valoracion especializada.</span>
+            <span>M-CHAT-R/F y pruebas de desarrollo infantil requieren versiones oficiales y seguimiento cuando se usen con menores pequenos.</span>
+            <span>Estres percibido: indicador orientativo de carga y control percibido; no usa puntos de corte diagnosticos.</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="view" id="view-test">
+        <article class="panel panel-pad intro" id="testIntro"></article>
+        <article class="panel panel-pad">
+          <div class="progress-area">
+            <div class="progress-info">
+              <span id="progressText">Pregunta 0 de 0</span>
+              <span id="answeredText">0% contestado</span>
+            </div>
+            <div class="progress"><span id="progressBar"></span></div>
+          </div>
+          <div class="question-box" id="questionBox"></div>
+          <div class="sticky-actions">
+            <button class="btn" id="backDashboardBtn">Volver al panel</button>
+            <div class="actions">
+              <button class="btn" id="clearTestBtn">Limpiar esta prueba</button>
+              <button class="btn primary" id="finishTestBtn">Calcular resultado</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="view" id="view-results">
+        <article class="panel panel-pad">
+          <div class="section-title">
+            <div>
+              <h3>Resultados por prueba</h3>
+              <p>Revise cada resultado como senal de tamizaje. Un resultado elevado debe confirmarse con entrevista, historia clinica y evaluacion profesional.</p>
+            </div>
+          </div>
+          <div class="grid result-grid" id="resultsGrid"></div>
+        </article>
+
+        <article class="panel panel-pad">
+          <div class="section-title">
+            <div>
+              <h3>Interpretacion amplia</h3>
+              <p>Se actualiza automaticamente al finalizar una prueba. Usa todas las respuestas disponibles y, si Ollama no esta activo, muestra una lectura local.</p>
+            </div>
+          </div>
+          <div class="actions" style="justify-content:flex-start">
+            <button class="btn primary" id="resultsLocalInterpretBtn">Interpretacion local</button>
+            <button class="btn" id="resultsOllamaBtn">Reintentar con Ollama</button>
+            <button class="btn" id="resultsTestOllamaBtn">Probar conexion</button>
+          </div>
+          <div class="ai-box ai-output">Responde cualquier prueba para generar una interpretacion.</div>
+        </article>
+
+        <article class="panel panel-pad">
+          <div class="section-title">
+            <div>
+              <h3>Recomendaciones iniciales</h3>
+              <p>Acciones prudentes que pueden orientar el siguiente paso sin reemplazar el criterio profesional.</p>
+            </div>
+          </div>
+          <div id="recommendations"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const TESTS = [
+      {
+        id: "phq9",
+        code: "DEP",
+        title: "PHQ-9: sintomas depresivos",
+        domain: "Depresion",
+        time: "3 a 5 min",
+        audience: "Adolescentes mayores y adultos",
+        description: "Evalua frecuencia de sintomas depresivos durante las ultimas dos semanas. Incluye una senal critica sobre pensamientos de muerte o autolesion.",
+        caution: "Si aparece cualquier pensamiento de muerte, autolesion o suicidio, se recomienda buscar ayuda inmediata con un profesional o servicios de emergencia.",
+        scale: [
+          { label: "Nunca", value: 0 },
+          { label: "Varios dias", value: 1 },
+          { label: "Mas de la mitad de los dias", value: 2 },
+          { label: "Casi todos los dias", value: 3 }
+        ],
+        questions: [
+          "Poco interes o placer en hacer cosas.",
+          "Sentirse desanimado, deprimido o sin esperanza.",
+          "Problemas para dormir, mantenerse dormido o dormir demasiado.",
+          "Sentirse cansado o con poca energia.",
+          "Poco apetito o comer en exceso.",
+          "Sentirse mal consigo mismo, como si hubiera fallado o decepcionado a su familia.",
+          "Dificultad para concentrarse, por ejemplo al leer, estudiar o ver television.",
+          "Moverse o hablar tan lento que otras personas lo noten, o estar tan inquieto que se mueve mas de lo habitual.",
+          "Pensamientos de que estaria mejor muerto o de hacerse dano de alguna manera."
+        ],
+        score(answers) {
+          const total = sumAnswers(answers);
+          let level = "Minimo", severity = "bajo";
+          if (total >= 20) { level = "Severo"; severity = "alto"; }
+          else if (total >= 15) { level = "Moderadamente severo"; severity = "alto"; }
+          else if (total >= 10) { level = "Moderado"; severity = "moderado"; }
+          else if (total >= 5) { level = "Leve"; severity = "moderado"; }
+          const alerts = [];
+          if ((answers[8] || 0) > 0) alerts.push("Respuesta positiva en pensamientos de muerte o autolesion.");
+          return {
+            total,
+            max: 27,
+            level,
+            severity,
+            alerts,
+            interpretation: `Puntaje ${total}/27. Rango ${level}. Un resultado de 10 o mas suele justificar evaluacion clinica y seguimiento.`,
+            next: total >= 10
+              ? "Sugerir entrevista clinica, valorar impacto funcional, redes de apoyo y seguridad."
+              : "Monitorear cambios, sueno, actividad diaria y factores de estres."
+          };
+        }
+      },
+      {
+        id: "gad7",
+        code: "ANS",
+        title: "GAD-7: ansiedad",
+        domain: "Ansiedad",
+        time: "3 min",
+        audience: "Adolescentes mayores y adultos",
+        description: "Explora sintomas de ansiedad general durante las ultimas dos semanas. Es util para decidir si conviene ampliar evaluacion.",
+        caution: "La ansiedad puede parecerse a problemas de sueno, consumo de sustancias, hipertiroidismo, crisis vitales u otros cuadros. Conviene revisar contexto.",
+        scale: [
+          { label: "Nunca", value: 0 },
+          { label: "Varios dias", value: 1 },
+          { label: "Mas de la mitad de los dias", value: 2 },
+          { label: "Casi todos los dias", value: 3 }
+        ],
+        questions: [
+          "Sentirse nervioso, ansioso o con los nervios de punta.",
+          "No poder parar o controlar la preocupacion.",
+          "Preocuparse demasiado por diferentes cosas.",
+          "Dificultad para relajarse.",
+          "Estar tan inquieto que resulta dificil permanecer sentado.",
+          "Molestarse o irritarse con facilidad.",
+          "Sentir miedo como si algo terrible pudiera pasar."
+        ],
+        score(answers) {
+          const total = sumAnswers(answers);
+          let level = "Minima", severity = "bajo";
+          if (total >= 15) { level = "Severa"; severity = "alto"; }
+          else if (total >= 10) { level = "Moderada"; severity = "moderado"; }
+          else if (total >= 5) { level = "Leve"; severity = "moderado"; }
+          return {
+            total,
+            max: 21,
+            level,
+            severity,
+            alerts: total >= 15 ? ["Ansiedad severa: conviene seguimiento prioritario."] : [],
+            interpretation: `Puntaje ${total}/21. Ansiedad ${level.toLowerCase()}. El punto de corte de 10 se usa con frecuencia para ampliar valoracion.`,
+            next: total >= 10
+              ? "Explorar preocupaciones principales, evitacion, ataques de panico, sueno y funcionamiento escolar/laboral."
+              : "Observar evolucion y practicar estrategias de regulacion, descanso y organizacion."
+          };
+        }
+      },
+      {
+        id: "asrs6",
+        code: "TDAH",
+        title: "ASRS-6: TDAH adulto",
+        domain: "TDAH",
+        time: "3 min",
+        audience: "Adultos",
+        description: "Cribado breve de sintomas de inatencion, organizacion, impulsividad e inquietud en los ultimos seis meses.",
+        caution: "Un cribado positivo no diagnostica TDAH. Debe revisarse inicio en la infancia, impacto en dos o mas contextos y descartar sueno, ansiedad, depresion o consumo de sustancias.",
+        scale: [
+          { label: "Nunca", value: 0 },
+          { label: "Rara vez", value: 1 },
+          { label: "A veces", value: 2 },
+          { label: "A menudo", value: 3 },
+          { label: "Muy a menudo", value: 4 }
+        ],
+        questions: [
+          "Con que frecuencia tiene dificultad para terminar los detalles finales de un proyecto, cuando las partes mas dificiles ya estan hechas.",
+          "Con que frecuencia le cuesta poner las cosas en orden cuando tiene que hacer una tarea que requiere organizacion.",
+          "Con que frecuencia tiene problemas para recordar citas u obligaciones.",
+          "Cuando tiene una tarea que requiere mucho pensamiento, con que frecuencia la evita o retrasa.",
+          "Con que frecuencia mueve manos o pies, o se retuerce en el asiento, cuando debe permanecer sentado.",
+          "Con que frecuencia se siente demasiado activo o impulsado a hacer cosas, como si tuviera un motor interno."
+        ],
+        score(answers) {
+          const positives = answers.reduce((count, value, index) => {
+            const threshold = index <= 2 ? 2 : 3;
+            return count + (Number(value) >= threshold ? 1 : 0);
+          }, 0);
+          const raw = sumAnswers(answers);
+          let level = "Bajo", severity = "bajo";
+          if (positives >= 4) { level = "Cribado positivo"; severity = "alto"; }
+          else if (positives >= 2) { level = "Intermedio"; severity = "moderado"; }
+          return {
+            total: positives,
+            raw,
+            max: 6,
+            level,
+            severity,
+            alerts: positives >= 4 ? ["Cuatro o mas items en zona positiva para TDAH adulto."] : [],
+            interpretation: `${positives}/6 items en zona positiva. Puntaje bruto ${raw}/24. Resultado: ${level}.`,
+            next: positives >= 4
+              ? "Revisar historia desde la infancia, reportes escolares, funcionamiento actual y comorbilidades."
+              : "Si hay queja funcional, complementar con entrevista y observacion contextual."
+          };
+        }
+      },
+      {
+        id: "aq10",
+        code: "TEA",
+        title: "AQ-10: rasgos de espectro autista",
+        domain: "TEA",
+        time: "4 min",
+        audience: "Adultos",
+        description: "Cribado breve de preferencias sensoriales, comunicacion social, flexibilidad y lectura de intenciones. Orienta si conviene una evaluacion especializada.",
+        caution: "El TEA se evalua con historia del desarrollo, observacion, entrevista clinica y funcionamiento adaptativo. Este cuestionario no confirma ni descarta el diagnostico.",
+        scale: [
+          { label: "Totalmente en desacuerdo", value: 0 },
+          { label: "Ligeramente en desacuerdo", value: 1 },
+          { label: "Ligeramente de acuerdo", value: 2 },
+          { label: "Totalmente de acuerdo", value: 3 }
+        ],
+        questions: [
+          "A menudo noto sonidos pequenos que otras personas no perciben.",
+          "Suelo concentrarme mas en la imagen completa que en los detalles pequenos.",
+          "Me resulta facil hacer mas de una cosa a la vez.",
+          "Si me interrumpen, puedo volver rapidamente a lo que estaba haciendo.",
+          "Me resulta facil entender indirectas o leer entre lineas cuando alguien habla.",
+          "Se distinguir cuando alguien que me escucha se esta aburriendo.",
+          "Al leer una historia me cuesta entender las intenciones de los personajes.",
+          "Me gusta recopilar informacion sobre categorias de cosas.",
+          "Me resulta facil saber que piensa o siente alguien solo mirando su cara.",
+          "Me cuesta entender las intenciones de otras personas."
+        ],
+        score(answers) {
+          const agreeKeys = new Set([0, 6, 7, 9]);
+          const total = answers.reduce((acc, value, index) => {
+            const v = Number(value);
+            const autistic = agreeKeys.has(index) ? v >= 2 : v <= 1;
+            return acc + (autistic ? 1 : 0);
+          }, 0);
+          let level = "Bajo", severity = "bajo";
+          if (total >= 6) { level = "Elevado"; severity = "alto"; }
+          else if (total >= 4) { level = "Intermedio"; severity = "moderado"; }
+          return {
+            total,
+            max: 10,
+            level,
+            severity,
+            alerts: total >= 6 ? ["Puntaje AQ-10 en rango que sugiere considerar valoracion especializada."] : [],
+            interpretation: `Puntaje ${total}/10. Rango ${level}. Seis o mas puntos suelen indicar que conviene considerar evaluacion especializada.`,
+            next: total >= 6
+              ? "Indagar historia temprana, comunicacion social, intereses restringidos, perfil sensorial y adaptaciones necesarias."
+              : "Si persisten dudas, observar funcionamiento social, sensorial y comunicativo en varios contextos."
+          };
+        }
+      },
+      {
+        id: "dyslexia",
+        code: "LEX",
+        title: "Tamizaje educativo de dislexia",
+        domain: "Lectura",
+        time: "5 min",
+        audience: "Ninos lectores, adolescentes y adultos",
+        description: "Cuestionario orientativo sobre lectura, ortografia, decodificacion, memoria fonologica y antecedentes. No es una escala diagnostica estandarizada.",
+        caution: "Para diagnosticar dislexia se requiere evaluacion psicopedagogica con pruebas de lectura, escritura, conciencia fonologica, lenguaje, inteligencia y oportunidades educativas.",
+        scale: [
+          { label: "No ocurre", value: 0 },
+          { label: "Ocurre poco", value: 1 },
+          { label: "Ocurre bastante", value: 2 },
+          { label: "Ocurre mucho", value: 3 }
+        ],
+        questions: [
+          "Lee con lentitud marcada para su edad o grado escolar.",
+          "Comete errores al leer palabras conocidas o cambia el orden de letras/silabas.",
+          "Tiene dificultad para comprender lo leido porque dedica mucho esfuerzo a decodificar.",
+          "Presenta errores frecuentes de ortografia, incluso en palabras practicadas.",
+          "Le cuesta dividir palabras en sonidos, rimar o manipular silabas.",
+          "Evita leer en voz alta o se fatiga rapidamente al leer.",
+          "Tiene antecedentes familiares de dificultades persistentes de lectura o escritura.",
+          "Confunde izquierda/derecha, secuencias, dias, meses o instrucciones de varios pasos.",
+          "Aprende mejor cuando la informacion se presenta de forma oral, visual o practica.",
+          "La dificultad lectora persiste pese a ensenanza y practica adecuadas."
+        ],
+        score(answers) {
+          const total = sumAnswers(answers);
+          let level = "Bajo", severity = "bajo";
+          if (total >= 22) { level = "Alto"; severity = "alto"; }
+          else if (total >= 12) { level = "Moderado"; severity = "moderado"; }
+          return {
+            total,
+            max: 30,
+            level,
+            severity,
+            alerts: total >= 22 ? ["Indicadores persistentes de dificultad lectora: valorar evaluacion psicopedagogica."] : [],
+            interpretation: `Puntaje ${total}/30. Riesgo orientativo ${level.toLowerCase()} de dificultades especificas de lectura.`,
+            next: total >= 12
+              ? "Aplicar pruebas formales de lectura, escritura, conciencia fonologica y memoria verbal; documentar apoyos escolares."
+              : "Mantener observacion si hay bajo rendimiento lector o antecedentes familiares."
+          };
+        }
+      },
+      {
+        id: "pss10",
+        code: "EST",
+        title: "Indicador breve de estres percibido",
+        domain: "Estres",
+        time: "4 min",
+        audience: "Adolescentes mayores y adultos",
+        description: "Explora que tan impredecible, incontrolable o sobrecargada se ha sentido la vida durante el ultimo mes. Es un indicador orientativo, no una version oficial ni diagnostica.",
+        caution: "El estres alto puede intensificar sintomas de ansiedad, depresion, TDAH y aprendizaje. Conviene revisar carga real, apoyo social, sueno y salud fisica.",
+        scale: [
+          { label: "Nunca", value: 0 },
+          { label: "Casi nunca", value: 1 },
+          { label: "A veces", value: 2 },
+          { label: "Bastante seguido", value: 3 },
+          { label: "Muy seguido", value: 4 }
+        ],
+        questions: [
+          "En el ultimo mes, con que frecuencia los imprevistos le hicieron perder estabilidad o calma.",
+          "Con que frecuencia sintio que tenia poco control sobre asuntos importantes.",
+          "Con que frecuencia noto tension fisica o mental por la cantidad de demandas.",
+          "Con que frecuencia sintio confianza para manejar problemas cotidianos.",
+          "Con que frecuencia percibio que sus actividades avanzaban de forma manejable.",
+          "Con que frecuencia sintio que las obligaciones superaban su energia disponible.",
+          "Con que frecuencia pudo manejar irritaciones o contratiempos sin perder el control.",
+          "Con que frecuencia sintio que tenia recursos suficientes para afrontar el dia.",
+          "Con que frecuencia se molesto por situaciones que no dependian de usted.",
+          "Con que frecuencia sintio que los problemas se acumulaban y era dificil resolverlos."
+        ],
+        score(answers) {
+          const reversed = new Set([3, 4, 6, 7]);
+          const total = answers.reduce((acc, value, index) => acc + (reversed.has(index) ? 4 - Number(value) : Number(value)), 0);
+          let level = "Bajo", severity = "bajo";
+          if (total >= 27) { level = "Carga alta"; severity = "alto"; }
+          else if (total >= 14) { level = "Carga media"; severity = "moderado"; }
+          return {
+            total,
+            max: 40,
+            level,
+            severity,
+            alerts: total >= 27 ? ["Estres percibido alto: puede requerir reduccion de carga y apoyo."] : [],
+            interpretation: `Puntaje ${total}/40. ${level}. Estos rangos son descriptivos y no diagnosticos.`,
+            next: total >= 14
+              ? "Identificar fuentes de carga, calidad de sueno, apoyos, rutinas y estrategias de afrontamiento."
+              : "Mantener habitos protectores y monitorear periodos de mayor carga."
+          };
+        }
+      }
+    ];
+
+    const state = {
+      currentView: "dashboard",
+      currentTest: null,
+      answers: loadState("psych_ministral3_answers", {}),
+      results: loadState("psych_ministral3_results", {}),
+      profile: loadState("psych_ministral3_profile", {})
+    };
+
+    const nav = document.getElementById("mainNav");
+    const views = {
+      dashboard: document.getElementById("view-dashboard"),
+      test: document.getElementById("view-test"),
+      results: document.getElementById("view-results")
+    };
+
+    function sumAnswers(answers) {
+      return answers.reduce((acc, value) => acc + Number(value || 0), 0);
+    }
+
+    function loadState(key, fallback) {
+      try {
+        return JSON.parse(localStorage.getItem(key)) || fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem("psych_ministral3_answers", JSON.stringify(state.answers));
+      localStorage.setItem("psych_ministral3_results", JSON.stringify(state.results));
+      localStorage.setItem("psych_ministral3_profile", JSON.stringify({
+        age: document.getElementById("profileAge").value,
+        context: document.getElementById("profileContext").value,
+        ollamaUrl: document.getElementById("ollamaUrl").value,
+        ollamaModel: document.getElementById("ollamaModel").value
+      }));
+    }
+
+    function init() {
+      restoreProfile();
+      renderNav();
+      renderDashboard();
+      renderResults();
+      bindEvents();
+    }
+
+    function restoreProfile() {
+      if (state.profile.age) document.getElementById("profileAge").value = state.profile.age;
+      if (state.profile.context) document.getElementById("profileContext").value = state.profile.context;
+      if (state.profile.ollamaUrl) document.getElementById("ollamaUrl").value = state.profile.ollamaUrl;
+      if (state.profile.ollamaModel) document.getElementById("ollamaModel").value = normalizeModelName(state.profile.ollamaModel);
+    }
+
+    function bindEvents() {
+      document.getElementById("menuToggle").addEventListener("click", () => document.body.classList.toggle("menu-open"));
+      document.getElementById("quickResults").addEventListener("click", () => showView("results"));
+      document.getElementById("backDashboardBtn").addEventListener("click", () => showView("dashboard"));
+      document.getElementById("finishTestBtn").addEventListener("click", finishCurrentTest);
+      document.getElementById("clearTestBtn").addEventListener("click", clearCurrentTest);
+      document.getElementById("resetBtn").addEventListener("click", resetAll);
+      document.getElementById("printBtn").addEventListener("click", () => window.print());
+      document.getElementById("exportBtn").addEventListener("click", exportJson);
+      document.getElementById("localInterpretBtn").addEventListener("click", () => {
+        setAiOutput(buildLocalInterpretation());
+      });
+      document.getElementById("ollamaBtn").addEventListener("click", interpretWithOllama);
+      document.getElementById("testOllamaBtn").addEventListener("click", testOllamaConnection);
+      document.getElementById("resultsLocalInterpretBtn").addEventListener("click", () => {
+        setAiOutput(buildLocalInterpretation());
+      });
+      document.getElementById("resultsOllamaBtn").addEventListener("click", interpretWithOllama);
+      document.getElementById("resultsTestOllamaBtn").addEventListener("click", testOllamaConnection);
+      ["profileAge", "profileContext", "ollamaUrl", "ollamaModel"].forEach(id => {
+        document.getElementById(id).addEventListener("input", saveState);
+      });
+      if (window.location.protocol === "file:") {
+        setAiOutput("La app esta abierta como archivo local (file://). Para conectar mejor con Ollama, abre esta misma app desde un servidor local: http://127.0.0.1:8765/app_psicometrica_interactiva.html");
+      }
+    }
+
+    function renderNav() {
+      nav.innerHTML = "";
+      const items = [
+        { id: "dashboard", icon: "P", label: "Panel general", sub: "Resumen Power BI", badge: "" },
+        { id: "results", icon: "R", label: "Resultados", sub: "Reporte integrado", badge: "" },
+        ...TESTS.map(test => ({
+          id: `test:${test.id}`,
+          icon: test.code,
+          label: test.domain,
+          sub: test.title,
+          badge: state.results[test.id] ? "listo" : `${test.questions.length}`
+        }))
+      ];
+      items.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = isActiveNav(item.id) ? "active" : "";
+        btn.innerHTML = `
+          <span class="nav-icon">${item.icon}</span>
+          <span>${item.label}<small>${item.sub}</small></span>
+          ${item.badge ? `<span class="pill">${item.badge}</span>` : ""}
+        `;
+        btn.addEventListener("click", () => {
+          document.body.classList.remove("menu-open");
+          if (item.id.startsWith("test:")) openTest(item.id.split(":")[1]);
+          else showView(item.id);
+        });
+        nav.appendChild(btn);
+      });
+    }
+
+    function isActiveNav(id) {
+      if (id === state.currentView) return true;
+      if (state.currentView === "test" && id === `test:${state.currentTest}`) return true;
+      return false;
+    }
+
+    function showView(view) {
+      state.currentView = view;
+      Object.entries(views).forEach(([key, el]) => el.classList.toggle("active", key === view));
+      const titles = {
+        dashboard: ["Panel general", "Selecciona solo las pruebas necesarias. Cada una es opcional y se interpreta con los datos disponibles."],
+        results: ["Resultados", "Reporte integrado de tamizajes completados y recomendaciones iniciales."],
+        test: ["Prueba", "Responde todos los items para calcular el resultado."]
+      };
+      document.getElementById("pageTitle").textContent = titles[view][0];
+      document.getElementById("pageSubtitle").textContent = titles[view][1];
+      renderNav();
+      renderDashboard();
+      renderResults();
+    }
+
+    function openTest(testId) {
+      const test = TESTS.find(t => t.id === testId);
+      if (!test) return;
+      state.currentTest = testId;
+      state.currentView = "test";
+      Object.entries(views).forEach(([key, el]) => el.classList.toggle("active", key === "test"));
+      document.getElementById("pageTitle").textContent = test.title;
+      document.getElementById("pageSubtitle").textContent = test.description;
+      renderTest(test);
+      renderNav();
+    }
+
+    function renderDashboard() {
+      const completed = Object.keys(state.results).length;
+      document.getElementById("kpiDone").textContent = `${completed}/${TESTS.length}`;
+      const allResults = TESTS.map(test => ({ test, result: state.results[test.id] })).filter(x => x.result);
+      const top = allResults.slice().sort((a, b) => (b.result.total / b.result.max) - (a.result.total / a.result.max))[0];
+      document.getElementById("kpiTop").textContent = top ? top.test.code : "--";
+      document.getElementById("kpiTopNote").textContent = top ? `${top.test.domain}: ${top.result.level}` : "Aparecera cuando completes una prueba.";
+      const alerts = allResults.reduce((acc, item) => acc + (item.result.alerts || []).length, 0);
+      document.getElementById("kpiAlerts").textContent = alerts;
+      renderTestList();
+      renderBars();
+    }
+
+    function renderTestList() {
+      const list = document.getElementById("testList");
+      list.innerHTML = "";
+      TESTS.forEach(test => {
+        const result = state.results[test.id];
+        const card = document.createElement("div");
+        card.className = "test-card";
+        card.innerHTML = `
+          <div>
+            <h4>${test.title}</h4>
+            <p>${test.description}</p>
+            <div class="meta">
+              <span class="tag">${test.audience}</span>
+              <span class="tag">${test.time}</span>
+              <span class="tag">${result ? `Resultado: ${result.level}` : "Pendiente"}</span>
+            </div>
+          </div>
+          <button class="btn primary">${result ? "Revisar" : "Iniciar"}</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => openTest(test.id));
+        list.appendChild(card);
+      });
+    }
+
+    function renderBars() {
+      const wrap = document.getElementById("scoreBars");
+      wrap.innerHTML = "";
+      TESTS.forEach(test => {
+        const result = state.results[test.id];
+        const pct = result ? Math.round((result.total / result.max) * 100) : 0;
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = `
+          <span class="bar-name">${test.code}</span>
+          <span class="bar-track"><span class="bar-fill" style="width:${pct}%"></span></span>
+          <span class="bar-score">${result ? `${result.total}/${result.max}` : "--"}</span>
+        `;
+        wrap.appendChild(row);
+      });
+    }
+
+    function renderTest(test) {
+      const intro = document.getElementById("testIntro");
+      intro.innerHTML = `
+        <h3>${test.title}</h3>
+        <p>${test.description}</p>
+        <ul>
+          <li><strong>Dirigido a:</strong> ${test.audience}.</li>
+          <li><strong>Tiempo estimado:</strong> ${test.time}.</li>
+          <li><strong>Interpretacion:</strong> el resultado es orientativo y debe revisarse junto con contexto, funcionamiento y entrevista.</li>
+        </ul>
+        <div class="notice warning">${test.caution}</div>
+      `;
+      const answers = state.answers[test.id] || Array(test.questions.length).fill(null);
+      const box = document.getElementById("questionBox");
+      box.innerHTML = "";
+      test.questions.forEach((question, qIndex) => {
+        const article = document.createElement("article");
+        article.className = "question";
+        const options = test.scale.map(opt => {
+          const checked = Number(answers[qIndex]) === opt.value ? "checked" : "";
+          return `
+            <label class="option">
+              <input type="radio" name="${test.id}-${qIndex}" value="${opt.value}" ${checked}>
+              <span>${opt.label}</span>
+            </label>
+          `;
+        }).join("");
+        article.innerHTML = `
+          <h4>${qIndex + 1}. ${question}</h4>
+          <div class="options">${options}</div>
+        `;
+        article.querySelectorAll("input").forEach(input => {
+          input.addEventListener("change", event => {
+            const next = state.answers[test.id] || Array(test.questions.length).fill(null);
+            next[qIndex] = Number(event.target.value);
+            state.answers[test.id] = next;
+            saveState();
+            updateProgress(test);
+          });
+        });
+        box.appendChild(article);
+      });
+      updateProgress(test);
+    }
+
+    function updateProgress(test) {
+      const answers = state.answers[test.id] || [];
+      const count = answers.filter(value => value !== null && value !== undefined).length;
+      const pct = Math.round((count / test.questions.length) * 100);
+      document.getElementById("progressText").textContent = `${count} de ${test.questions.length} respondidas`;
+      document.getElementById("answeredText").textContent = `${pct}% contestado`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function finishCurrentTest() {
+      const test = TESTS.find(t => t.id === state.currentTest);
+      if (!test) return;
+      const answers = state.answers[test.id] || [];
+      const missing = test.questions.length - answers.filter(value => value !== null && value !== undefined).length;
+      if (missing > 0) {
+        alert(`Faltan ${missing} preguntas por responder.`);
+        return;
+      }
+      const result = test.score(answers);
+      result.completedAt = new Date().toISOString();
+      state.results[test.id] = result;
+      saveState();
+      renderDashboard();
+      renderResults();
+      showView("results");
+      interpretWithOllama({ auto: true });
+    }
+
+    function clearCurrentTest() {
+      const test = TESTS.find(t => t.id === state.currentTest);
+      if (!test) return;
+      if (!confirm(`Limpiar respuestas de ${test.title}?`)) return;
+      delete state.answers[test.id];
+      delete state.results[test.id];
+      saveState();
+      renderTest(test);
+      renderDashboard();
+      renderResults();
+      renderNav();
+    }
+
+    function resetAll() {
+      if (!confirm("Deseas borrar todas las respuestas y resultados guardados en este navegador?")) return;
+      state.answers = {};
+      state.results = {};
+      localStorage.removeItem("psych_ministral3_answers");
+      localStorage.removeItem("psych_ministral3_results");
+      localStorage.removeItem("psych_ministral3_profile");
+      renderDashboard();
+      renderResults();
+      renderNav();
+      setAiOutput("Responde cualquier prueba para generar una interpretacion.");
+    }
+
+    function renderResults() {
+      const grid = document.getElementById("resultsGrid");
+      grid.innerHTML = "";
+      TESTS.forEach(test => {
+        const result = state.results[test.id];
+        const card = document.createElement("article");
+        card.className = "result-card";
+        if (!result) {
+          card.innerHTML = `
+            <span class="tag">${test.code}</span>
+            <h4>${test.domain}</h4>
+            <strong>--</strong>
+            <span class="level neutral">Pendiente</span>
+            <p>Sin resultado todavia.</p>
+          `;
+        } else {
+          card.innerHTML = `
+            <span class="tag">${test.code}</span>
+            <h4>${test.domain}</h4>
+            <strong>${result.total}/${result.max}</strong>
+            <span class="level ${result.severity}">${result.level}</span>
+            <p>${result.interpretation}</p>
+          `;
+        }
+        grid.appendChild(card);
+      });
+      document.getElementById("recommendations").innerHTML = buildRecommendationsHtml();
+    }
+
+    function buildRecommendationsHtml() {
+      const results = getCompletedResults();
+      if (!results.length) {
+        return `<div class="notice">Completa una o mas pruebas para ver recomendaciones iniciales.</div>`;
+      }
+      const alerts = results.flatMap(item => item.result.alerts.map(alert => ({ alert, test: item.test })));
+      const recs = results.map(item => `<li><strong>${item.test.domain}:</strong> ${item.result.next}</li>`).join("");
+      const alertHtml = alerts.length
+        ? `<div class="notice danger"><strong>Atencion prioritaria:</strong><ul>${alerts.map(a => `<li>${a.test.domain}: ${a.alert}</li>`).join("")}</ul><p>Si hay riesgo de autolesion o suicidio, contacte servicios de emergencia locales. En EE. UU. y Canada puede llamar o enviar mensaje al 988; en Mexico, 911.</p></div>`
+        : `<div class="notice">No se detectaron alertas criticas en las pruebas completadas. Esto no descarta necesidad de evaluacion si existe deterioro funcional.</div>`;
+      return `${alertHtml}<ul>${recs}</ul>`;
+    }
+
+    function getCompletedResults() {
+      return TESTS.map(test => ({ test, result: state.results[test.id] })).filter(item => item.result);
+    }
+
+    function buildLocalInterpretation() {
+      const results = getCompletedResults();
+      if (!results.length) return "Responde cualquier prueba para generar una interpretacion.";
+      const lines = [];
+      lines.push("Interpretacion integrada orientativa amplia");
+      lines.push("");
+      lines.push("Perfil percibido a partir de respuestas disponibles:");
+      results.forEach(({ test, result }) => {
+        lines.push(`${test.domain}: ${result.total}/${result.max}, ${result.level}. ${result.interpretation}`);
+      });
+      const alerts = results.flatMap(({ test, result }) => (result.alerts || []).map(alert => `${test.domain}: ${alert}`));
+      if (alerts.length) {
+        lines.push("");
+        lines.push("Alertas prioritarias:");
+        alerts.forEach(alert => lines.push(`- ${alert}`));
+      }
+      lines.push("");
+      lines.push("Lectura prudente de patrones:");
+      lines.push(buildNarrative(results));
+      lines.push("");
+      lines.push("Hipotesis a explorar, sin diagnosticar:");
+      lines.push(buildHypothesisNarrative(results));
+      lines.push("");
+      lines.push("Siguiente paso sugerido:");
+      lines.push("Documentar ejemplos concretos, duracion, impacto funcional, antecedentes del desarrollo y apoyos ya intentados. Si los puntajes son moderados o altos, conviene derivar a psicologia, psiquiatria, neurologia, pediatria del desarrollo o psicopedagogia, segun edad y motivo principal.");
+      return lines.join("\n");
+    }
+
+    function buildNarrative(results) {
+      const high = results.filter(({ result }) => result.severity === "alto");
+      const moderate = results.filter(({ result }) => result.severity === "moderado");
+      if (high.length) {
+        return `Hay elevacion importante en ${high.map(x => x.test.domain).join(", ")}. Esto sugiere priorizar entrevista profesional y revisar seguridad, funcionamiento diario y comorbilidades antes de tomar decisiones educativas o clinicas.`;
+      }
+      if (moderate.length) {
+        return `Se observan senales moderadas en ${moderate.map(x => x.test.domain).join(", ")}. Puede ser util aplicar instrumentos complementarios y observar si los sintomas aparecen en mas de un contexto.`;
+      }
+      return "Los resultados completados se ubican en rangos bajos. Si existe preocupacion persistente, el bajo puntaje no reemplaza una valoracion cuando hay deterioro funcional o antecedentes relevantes.";
+    }
+
+    function buildHypothesisNarrative(results) {
+      const domains = new Map(results.map(({ test, result }) => [test.domain, result]));
+      const parts = [];
+      if (domains.has("Depresion") && domains.has("Ansiedad")) {
+        parts.push("Cuando depresion y ansiedad aparecen elevadas juntas, conviene revisar rumiacion, evitacion, sueno, energia y eventos estresantes recientes.");
+      }
+      if (domains.has("TDAH") && domains.has("Estres")) {
+        parts.push("Si TDAH y estres estan elevados, la sobrecarga ejecutiva puede intensificar olvidos, postergacion, irritabilidad y fatiga.");
+      }
+      if (domains.has("TEA") || domains.has("Lectura")) {
+        parts.push("En TEA o lectura, es clave separar rasgos del neurodesarrollo de efectos secundarios por ansiedad, baja autoestima o experiencias escolares frustrantes.");
+      }
+      if (!parts.length) {
+        parts.push("La informacion disponible permite una orientacion inicial, pero faltan entrevista, historia evolutiva, observacion y ejemplos funcionales.");
+      }
+      return parts.join(" ");
+    }
+
+    async function interpretWithOllama(options = {}) {
+      const results = getCompletedResults();
+      if (!results.length) {
+        setAiOutput("Responde cualquier prueba para generar una interpretacion.");
+        return;
+      }
+      saveState();
+      const url = normalizeOllamaGenerateUrl(document.getElementById("ollamaUrl").value.trim());
+      document.getElementById("ollamaUrl").value = url;
+      const model = normalizeModelName(document.getElementById("ollamaModel").value.trim() || "ministral-3:latest");
+      document.getElementById("ollamaModel").value = model;
+      const prompt = buildOllamaPrompt();
+      const prefix = options && options.auto ? "Prueba calculada. " : "";
+      setAiOutput(`${prefix}Conectando con Ollama local para generar una interpretacion amplia...\n\nNota: la primera respuesta puede tardar un poco si Ministral-3 se esta cargando en memoria. Cuando empiece a generar, el texto aparecera progresivamente.`);
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model,
+            prompt,
+            stream: true,
+            keep_alive: "10m",
+            options: {
+              temperature: 0.2,
+              num_predict: 900
+            }
+          })
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        await readOllamaStream(response, prefix);
+      } catch (error) {
+        setAiOutput(`No se pudo conectar con Ollama (${error.message}).\n\nInterpretacion local de respaldo:\n\n${buildLocalInterpretation()}\n\nDiagnostico probable:\n- Si esta pagina esta abierta como file://, abre la app desde http://127.0.0.1:8767/app_psicometrica_interactiva_ministral3.html.\n- Verifica que Ollama este activo en http://127.0.0.1:11434.\n- Verifica que el modelo sea ministral-3:latest o cambia el campo Modelo a uno instalado.\n- Si el navegador bloquea CORS, reinicia Ollama permitiendo el origen local con OLLAMA_ORIGINS.`);
+      }
+    }
+
+    async function readOllamaStream(response, prefix) {
+      if (!response.body || !response.body.getReader) {
+        const data = await response.json();
+        setAiOutput(data.response || "Ollama respondio sin texto. Revisa el modelo configurado.");
+        return;
+      }
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let accumulated = "";
+      let firstChunk = true;
+      const processLine = (line) => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+        let payload;
+        try {
+          payload = JSON.parse(trimmed);
+        } catch (error) {
+          throw new Error("Ollama devolvio una linea no valida. Revisa la URL configurada.");
+        }
+        if (payload.error) throw new Error(payload.error);
+        if (payload.response) {
+          accumulated += payload.response;
+          if (firstChunk) firstChunk = false;
+          setAiOutput(`${prefix}Interpretacion amplia con Ollama Ministral-3:\n\n${accumulated}`);
+        }
+        if (payload.done && !accumulated.trim()) {
+          setAiOutput("Ollama termino sin devolver texto. Revisa el modelo configurado.");
+        }
+      };
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+        for (const line of lines) {
+          processLine(line);
+        }
+      }
+      if (buffer.trim()) processLine(buffer);
+      if (accumulated.trim()) {
+        setAiOutput(`${prefix}Interpretacion amplia con Ollama Ministral-3:\n\n${accumulated.trim()}`);
+      }
+    }
+
+    async function testOllamaConnection() {
+      const generateUrl = normalizeOllamaGenerateUrl(document.getElementById("ollamaUrl").value.trim());
+      document.getElementById("ollamaUrl").value = generateUrl;
+      const tagsUrl = getOllamaApiUrl(generateUrl, "tags");
+      setAiOutput("Probando conexion con Ollama...");
+      try {
+        const response = await fetch(tagsUrl, { method: "GET" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const models = (data.models || []).map(model => model.name || model.model).filter(Boolean);
+        const model = normalizeModelName(document.getElementById("ollamaModel").value.trim());
+        document.getElementById("ollamaModel").value = model;
+        const hasModel = models.some(name => name === model || name === `${model}:latest`);
+        if (!hasModel) {
+          setAiOutput(`Conexion correcta con Ollama, pero el modelo configurado no aparece disponible.\n\nModelos detectados:\n${models.map(name => `- ${name}`).join("\n") || "- Ninguno"}\n\nModelo configurado: ${model || "(vacio)"}\nUsa ministral-3:latest si aparece en la lista.`);
+          return;
+        }
+        await verifyOllamaGeneration(generateUrl, model, models);
+      } catch (error) {
+        setAiOutput(`No se pudo probar Ollama (${error.message}).\n\nSolucion recomendada:\n1. Abre esta app desde http://127.0.0.1:8765/app_psicometrica_interactiva.html, no desde file://.\n2. Confirma que Ollama este abierto.\n3. En PowerShell puedes probar: Invoke-RestMethod http://127.0.0.1:11434/api/tags\n4. Si sigue fallando por CORS, reinicia Ollama con OLLAMA_ORIGINS permitido.`);
+      }
+    }
+
+    async function verifyOllamaGeneration(generateUrl, model, models) {
+      setAiOutput(`Conexion correcta con Ollama.\n\nModelos detectados:\n${models.map(name => `- ${name}`).join("\n") || "- Ninguno"}\n\nProbando generacion breve con ${model}...`);
+      const response = await fetch(generateUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          prompt: "Responde solo: Conexion OK",
+          stream: false,
+          options: { temperature: 0, num_predict: 12 }
+        })
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status} al generar`);
+      const data = await response.json();
+      if (data.error) throw new Error(data.error);
+      const text = (data.response || "").trim();
+      setAiOutput(`Conexion correcta con Ollama y generacion verificada.\n\nModelos detectados:\n${models.map(name => `- ${name}`).join("\n") || "- Ninguno"}\n\nModelo configurado: ${model}\nRespuesta de prueba: ${text || "(sin texto)"}`);
+    }
+
+    function buildOllamaPrompt() {
+      const age = document.getElementById("profileAge").value.trim() || "No especificada";
+      const context = document.getElementById("profileContext").value.trim() || "Sin contexto adicional.";
+      const rows = getCompletedResults().map(({ test, result }) => ({
+        prueba: test.title,
+        dominio: test.domain,
+        puntaje: `${result.total}/${result.max}`,
+        nivel: result.level,
+        interpretacion: result.interpretation,
+        siguiente_paso_base: result.next,
+        alertas: result.alerts,
+        respuestas: (state.answers[test.id] || []).map((value, index) => ({
+          item: index + 1,
+          pregunta: test.questions[index],
+          respuesta: test.scale.find(option => option.value === Number(value))?.label || "Sin respuesta",
+          valor: value
+        }))
+      }));
+      return `
+Eres un asistente de apoyo psicopedagogico. Redacta en espanol una interpretacion prudente de tamizaje, no diagnostica.
+Reglas:
+- No diagnostiques.
+- Si hay alertas de autolesion, indica busqueda de ayuda inmediata.
+- Haz una interpretacion larga e integrada de todo lo percibido a partir de las respuestas, no solo de los puntajes.
+- Explica patrones posibles, contradicciones, areas de fortaleza relativa y comorbilidades a considerar.
+- Sugiere siguientes pasos educativos, clinicos, familiares y de observacion.
+- Usa lenguaje claro para familias, docentes o profesionales no especialistas.
+- Incluye secciones: resumen, lectura por areas, patrones integrados, riesgos/alertas, recomendaciones y preguntas para entrevista.
+- Extension sugerida: 600 a 900 palabras.
+
+Edad o etapa: ${age}
+Contexto: ${context}
+Resultados: ${JSON.stringify(rows, null, 2)}
+      `.trim();
+    }
+
+    function setAiOutput(text) {
+      document.querySelectorAll(".ai-output").forEach(output => {
+        output.textContent = text;
+      });
+    }
+
+    function normalizeModelName(model) {
+      const cleaned = (model || "").trim();
+      if (!cleaned || cleaned === "ministral-3" || cleaned === "ministral3") return "ministral-3:latest";
+      return cleaned;
+    }
+
+    function normalizeOllamaGenerateUrl(url) {
+      const cleaned = (url || "").trim() || "http://127.0.0.1:11434";
+      if (/\/api\/generate\s*$/i.test(cleaned)) return cleaned.replace(/\s+$/, "");
+      return `${cleaned.replace(/\/+$/, "")}/api/generate`;
+    }
+
+    function getOllamaApiUrl(generateUrl, endpoint) {
+      return normalizeOllamaGenerateUrl(generateUrl).replace(/\/api\/generate\s*$/i, `/api/${endpoint}`);
+    }
+
+    function exportJson() {
+      saveState();
+      const payload = {
+        generatedAt: new Date().toISOString(),
+        profile: loadState("psych_ministral3_profile", {}),
+        answers: state.answers,
+        results: state.results
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `reporte_tamizaje_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    init();
+  </script>
+</body>
+</html>
